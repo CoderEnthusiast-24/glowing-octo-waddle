@@ -1,7 +1,6 @@
 <?php
 $pageTitle  = 'Dashboard';
 $activePage = 'dashboard';
-$pageScript = 'dashboard.js';
 
 require_once __DIR__ . '/includes/data.php';
 require_once __DIR__ . '/includes/header.php';
