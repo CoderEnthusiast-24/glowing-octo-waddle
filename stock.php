@@ -7,6 +7,10 @@
  * v2: stock lives in batches. The pop-up asks for a batch on Stock In
  * (existing batch number, or a new one with an expiry date) and offers an
  * optional batch on Stock Out (default: earliest expiry first).
+ *
+ * v1.6: Low Stock / Out of Stock banners for the Product and the Supply section
+ * (moved here from the Supplies page). A banner lists 7 items; when there are more,
+ * a "Show all" button at its top left expands it.
  */
 
 $pageTitle  = 'Stock';
@@ -63,6 +67,21 @@ if ($dbOk) {
 }
 
 $levelLabels = ['out' => 'Out of Stock', 'low' => 'Low Stock', 'ok' => 'In Stock'];
+
+// Low / out of stock lists for the banners, one set per section (product, supply)
+$alerts = [
+    'product' => ['low' => [], 'out' => []],
+    'supply'  => ['low' => [], 'out' => []],
+];
+foreach ($items as $r) {
+    $lvl = supply_status((int) $r['quantity'], (int) ($r['min_stock'] ?? 0));
+    if (($lvl === 'low' || $lvl === 'out') && isset($alerts[$r['item_type']])) {
+        $alerts[$r['item_type']][$lvl][] = $r;
+    }
+}
+$alertTitles = ['low' => 'Low Stock', 'out' => 'Out of Stock'];
+$alertEmpty  = ['low' => 'Nothing running low.', 'out' => 'Nothing out of stock.'];
+$alertLimit  = 7;   // items shown before "Show all"
 ?>
 
   <main class="content">
@@ -88,6 +107,41 @@ $levelLabels = ['out' => 'Out of Stock', 'low' => 'Low Stock', 'ok' => 'In Stock
         <button type="button" class="btn btn--ghost js-move" data-move="out"<?= $dbOk ? '' : ' disabled' ?>>Out</button>
       </div>
     </div>
+
+    <!-- Low / Out of stock banners: the section matching the Product / Supply button is shown -->
+    <?php foreach (['product', 'supply'] as $sectionType): ?>
+      <section class="panels stock-alerts" data-type="<?= $sectionType ?>"<?= $sectionType === 'product' ? '' : ' hidden' ?>>
+        <?php foreach ($alertTitles as $kind => $title): ?>
+          <?php
+            $list     = $alerts[$sectionType][$kind];
+            $total    = count($list);
+            $hasExtra = $total > $alertLimit;
+          ?>
+          <article class="panel">
+            <?php if ($hasExtra): ?>
+              <button type="button" class="panel__toggle" aria-expanded="false"
+                      data-label="Show all (<?= $total ?>)">Show all (<?= $total ?>)</button>
+            <?php endif; ?>
+            <div class="panel__head">
+              <h2><?= $title ?></h2>
+              <span class="panel__count"><?= $total ?></span>
+            </div>
+            <ul class="panel__list">
+              <?php foreach ($list as $i => $r): ?>
+                <li<?= $i >= $alertLimit ? ' class="is-extra"' : '' ?>>
+                  <span>
+                    <?= htmlspecialchars($r['name']) ?>
+                    <?php if ($r['dosage']): ?><span class="muted small"><?= htmlspecialchars($r['dosage']) ?></span><?php endif; ?>
+                  </span>
+                  <strong><?= (int) $r['quantity'] ?><?= $r['unit'] ? ' ' . htmlspecialchars($r['unit']) : '' ?></strong>
+                </li>
+              <?php endforeach; ?>
+              <?php if (!$list): ?><li class="panel__empty"><?= $alertEmpty[$kind] ?></li><?php endif; ?>
+            </ul>
+          </article>
+        <?php endforeach; ?>
+      </section>
+    <?php endforeach; ?>
 
     <div class="table-wrap">
       <table class="table table--fit" id="stockTable">

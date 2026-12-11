@@ -46,3 +46,50 @@ To delete
 Known and accepted
 - forgot.php lets anyone reset an ACTIVE admin password knowing only the username.
   Accepted for the school project; do not ship this to a real clinic.
+
+1.5 --- SESSION HISTORY + LOGIN HISTORY
+- sql/user_sessions.sql  NEW. Table user_sessions: one row per login (user, SHA-256 hash of the
+                         session id, login time, last activity, logout time, end reason).
+                         No IP address or browser is stored. IMPORT THIS FIRST.
+- includes/config.php    SESSION_IDLE_MINUTES 60 -> 30.
+- includes/session.php   Every login adds a user_sessions row. auth_user() now also requires the
+                         row to be open, so a session can be ended from outside. Last activity is
+                         saved at most once a minute. End reasons: logout, idle_timeout,
+                         absolute_timeout, password_reset, account_disabled, admin_revoked.
+                         New helpers: session_hash_id(), session_close_current(),
+                         session_close_user_sessions(), session_close_stale().
+- includes/users.php     user_set_password() signs the user out of all open sessions
+                         (an admin changing their own password keeps the current session).
+- users.php              NEW: "Recent logins" panel (last 5, button to show last 10) with full
+                         name, username, role, account status, login time and session status.
+                         NEW: "Sessions" button per user (latest 20) with a "Sign out" button
+                         on each open session (CSRF protected; your own session cannot be
+                         signed out from here, use Logout).
+
+Notes
+- Everyone who is logged in when 1.5 is installed is signed out once (their session has no row yet).
+- Login history starts from the 1.5 update; older logins were never recorded.
+
+1.6 --- TABLE FILTERS + STOCK BANNERS
+- assets/js/table-filter.js  Rewritten. Search plus any number of dropdown filters
+                             (<select data-filter="...">) and an optional date sort
+                             (<select data-sort="expiry">; rows with no date go last).
+- products.php               NEW: Type and Brand dropdowns. NEW: "Next Expiry" sort dropdown
+                             (default / Ascending / Descending). Dosage now sits next to the
+                             product name (the Dosage column is gone). Quantities show their unit.
+- machines.php               NEW: Condition filter (Active / Under repair / Retired). Machines
+                             that are under repair or retired are now listed (archived ones stay
+                             hidden) and show a second badge. Reads machines with
+                             get_directory_items(), so includes/data.php is unchanged.
+- supplies.php               NEW: Supply type and Status dropdowns. The Low Stock / Out of Stock
+                             banners were removed (they moved to the Stock page).
+- stock.php                  NEW: Low Stock and Out of Stock banners for the Product section and the
+                             Supply section (the one matching the Product / Supply button shows).
+                             Each banner lists 7 items; with more than 7 a subtle "Show all"
+                             button appears at its top left and expands it ("Show less" collapses).
+- assets/js/stock.js         Switches the banners with the Product / Supply buttons; handles
+                             "Show all" / "Show less".
+- assets/css/stock.css       Banner styles (hidden extra items, subtle toggle button).
+
+Unchanged on purpose
+- Directory, Users, Barcode and Dashboard pages (filters for those come later).
