@@ -84,6 +84,8 @@ dermave-ims/
    It creates the `stock_movements` log used by the Stock page.
 5. If your XAMPP settings are different, update `DB_HOST`, `DB_PORT`, `DB_USER` and
    `DB_PASS` in `includes/config.php`.
+6. Import `sql/user_profiles.sql` once, into the database named in `includes/config.php`.
+   It adds the user details table and 4 sample accounts (password `Sample123!`, demo only).
 
 Once the database is reachable, `directory.php`, `products.php`, `machines.php` and
 `supplies.php` use it automatically (with a sample-data fallback otherwise).

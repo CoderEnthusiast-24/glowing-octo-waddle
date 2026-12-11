@@ -9,8 +9,8 @@
  * date, so it only gets a stock badge. Manufacturing dates now belong to individual
  * batches, so they are no longer shown here (see the Barcode page for batches).
  *
- * v1.6: Type and Brand dropdowns, a Next Expiry sort (ascending / descending),
- * and the dosage is shown next to the product name.
+ * v1.7: filtering and sorting are done from the clickable column headers
+ * (see assets/js/table-filter.js). The dosage is shown next to the product name.
  */
 $pageTitle  = 'Products';
 $activePage = 'products';
@@ -34,7 +34,7 @@ $products = array_map(function ($r) {
     ];
 }, get_directory_items(['item_type' => 'product']));
 
-// Options for the Type and Brand dropdowns
+// Choices for the Type and Brand header menus
 $types  = array_values(array_unique(array_filter(array_column($products, 'type'))));
 $brands = array_values(array_unique(array_filter(array_column($products, 'brand'))));
 sort($types, SORT_NATURAL | SORT_FLAG_CASE);
@@ -47,44 +47,75 @@ sort($brands, SORT_NATURAL | SORT_FLAG_CASE);
 
     <div class="toolbar">
       <input type="search" id="tableSearch" placeholder="Search product, brand or type...">
-      <select id="typeFilter" data-filter="type" aria-label="Filter by type">
-        <option value="all">All types</option>
-        <?php foreach ($types as $t): ?>
-          <option value="<?= htmlspecialchars($t) ?>"><?= htmlspecialchars($t) ?></option>
-        <?php endforeach; ?>
-      </select>
-      <select id="brandFilter" data-filter="brand" aria-label="Filter by brand">
-        <option value="all">All brands</option>
-        <?php foreach ($brands as $b): ?>
-          <option value="<?= htmlspecialchars($b) ?>"><?= htmlspecialchars($b) ?></option>
-        <?php endforeach; ?>
-      </select>
-      <select id="statusFilter" data-filter="status" data-tokens aria-label="Filter by status">
-        <option value="all">All statuses</option>
-        <option value="expired">Expired</option>
-        <option value="soon">Expiring soon</option>
-        <option value="low">Low stock</option>
-        <option value="out">Out of stock</option>
-        <option value="ok">OK</option>
-      </select>
-      <select id="sortSelect" data-sort="expiry" aria-label="Sort by next expiry">
-        <option value="">Next Expiry: default order</option>
-        <option value="asc">Next Expiry: Ascending</option>
-        <option value="desc">Next Expiry: Descending</option>
-      </select>
     </div>
 
     <div class="table-wrap">
       <table class="table table--fit js-filter-table" id="productsTable">
         <thead>
           <tr>
-            <th>Product Name</th>
-            <th>Type</th>
-            <th>Brand</th>
-            <th>Next Expiry</th>
-            <th class="num">Price</th>
-            <th class="num">Quantity</th>
-            <th>Status</th>
+            <th class="sortable" data-col="name" data-type="text">
+              Product Name <span class="th-icon">▾</span>
+              <div class="th-menu" hidden>
+                <button type="button" data-action="sort-asc">Sort A → Z</button>
+                <button type="button" data-action="sort-desc">Sort Z → A</button>
+              </div>
+            </th>
+            <th class="sortable filterable" data-col="type" data-type="text">
+              Type <span class="th-icon">▾</span>
+              <div class="th-menu" hidden>
+                <button type="button" data-action="sort-asc">Sort A → Z</button>
+                <button type="button" data-action="sort-desc">Sort Z → A</button>
+                <hr>
+                <button type="button" data-action="filter-all" class="active">All types</button>
+                <?php foreach ($types as $v): ?>
+                  <button type="button" data-action="filter" data-value="<?= htmlspecialchars($v) ?>"><?= htmlspecialchars($v) ?></button>
+                <?php endforeach; ?>
+              </div>
+            </th>
+            <th class="sortable filterable" data-col="brand" data-type="text">
+              Brand <span class="th-icon">▾</span>
+              <div class="th-menu" hidden>
+                <button type="button" data-action="sort-asc">Sort A → Z</button>
+                <button type="button" data-action="sort-desc">Sort Z → A</button>
+                <hr>
+                <button type="button" data-action="filter-all" class="active">All brands</button>
+                <?php foreach ($brands as $v): ?>
+                  <button type="button" data-action="filter" data-value="<?= htmlspecialchars($v) ?>"><?= htmlspecialchars($v) ?></button>
+                <?php endforeach; ?>
+              </div>
+            </th>
+            <th class="sortable" data-col="expiry" data-type="date">
+              Next Expiry <span class="th-icon">▾</span>
+              <div class="th-menu" hidden>
+                <button type="button" data-action="sort-asc">Soonest first</button>
+                <button type="button" data-action="sort-desc">Latest first</button>
+              </div>
+            </th>
+            <th class="num sortable" data-col="price" data-type="number">
+              Price <span class="th-icon">▾</span>
+              <div class="th-menu" hidden>
+                <button type="button" data-action="sort-asc">Sort low → high</button>
+                <button type="button" data-action="sort-desc">Sort high → low</button>
+              </div>
+            </th>
+            <th class="num sortable" data-col="qty" data-type="number">
+              Quantity <span class="th-icon">▾</span>
+              <div class="th-menu" hidden>
+                <button type="button" data-action="sort-asc">Sort low → high</button>
+                <button type="button" data-action="sort-desc">Sort high → low</button>
+              </div>
+            </th>
+            <th class="filterable" data-col="status" data-type="text" data-tokens>
+              Status <span class="th-icon">▾</span>
+              <div class="th-menu" hidden>
+                <button type="button" data-action="filter-all" class="active">All statuses</button>
+                <button type="button" data-action="filter" data-value="expired">Expired</button>
+                <button type="button" data-action="filter" data-value="soon">Expiring soon</button>
+                <button type="button" data-action="filter" data-value="low">Low stock</button>
+                <button type="button" data-action="filter" data-value="out">Out of stock</button>
+                <button type="button" data-action="filter" data-value="ok">OK</button>
+              </div>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -114,9 +145,12 @@ sort($brands, SORT_NATURAL | SORT_FLAG_CASE);
               $statusAttr = implode(' ', array_column($badges, 0));
             ?>
             <tr data-status="<?= $statusAttr ?>"
+                data-name="<?= htmlspecialchars($p['item']) ?>"
                 data-type="<?= htmlspecialchars($p['type']) ?>"
                 data-brand="<?= htmlspecialchars($p['brand']) ?>"
-                data-expiry="<?= htmlspecialchars((string) ($p['expiry'] ?? '')) ?>">
+                data-expiry="<?= htmlspecialchars((string) ($p['expiry'] ?? '')) ?>"
+                data-price="<?= $p['price'] !== null ? $p['price'] : '' ?>"
+                data-qty="<?= (int) $p['qty'] ?>">
               <td>
                 <?= htmlspecialchars($p['item']) ?>
                 <?php if ($p['dosage'] !== ''): ?>

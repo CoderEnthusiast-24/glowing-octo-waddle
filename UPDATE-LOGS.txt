@@ -93,3 +93,30 @@ Notes
 
 Unchanged on purpose
 - Directory, Users, Barcode and Dashboard pages (filters for those come later).
+
+1.7 --- CLICKABLE COLUMN HEADER FILTERS
+- products.php, machines.php, supplies.php
+                             The dropdowns above the tables were removed. Sorting and
+                             filtering are now in the column header menus, like the Directory.
+                             Filters on several columns work together with the search box.
+- machines.php               The Condition filter was removed. Under repair / Retired
+                             machines are still listed with their badge.
+- assets/js/table-filter.js  Rewritten for the header menus. Rows with no date or price sort
+                             last. Clicking the chosen sort again restores the default order.
+- assets/css/style.css       Header menus are never cut off; a filtered column is underlined
+                             in gold. Unused dropdown styles removed.
+
+Unchanged on purpose
+- Directory, Stock, Users, Barcode and Dashboard pages, and the database.
+
+1.8 --- USER DETAILS
+- sql/user_profiles.sql  NEW. Table user_profiles (one row per account) and 4 made-up sample
+                         accounts (1 admin, 3 staff). IMPORT THIS ONCE.
+- users.php              First name and Last name are separate columns. NEW: "View details"
+                         button per user, and a form to add or edit details (CSRF protected).
+- includes/users.php     Functions to read, check and save details. Saving also updates
+                         users.full_name.
+- README.md              Added the import step.
+
+Notes
+- The admin and staff accounts that already existed have no details until they are entered.

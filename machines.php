@@ -8,9 +8,11 @@
  *   - a log but no next-due date -> "No date set"
  * Each physical machine is its own row (name + unit label, e.g. "Unit 2").
  *
- * v1.6: a Condition filter (Active / Under repair / Retired). Machines that are
- * under repair or retired are now listed (archived ones are still hidden) and get
- * a second badge next to their maintenance status.
+ * Machines that are under repair or retired are listed (archived ones are hidden)
+ * and get a second badge next to their maintenance status.
+ *
+ * v1.7: filtering and sorting are done from the clickable column headers
+ * (see assets/js/table-filter.js). The Condition filter was removed.
  */
 $pageTitle  = 'Machines';
 $activePage = 'machines';
@@ -32,29 +34,43 @@ $machines = array_values(array_filter(
 
     <div class="toolbar">
       <input type="search" id="tableSearch" placeholder="Search machine...">
-      <select id="statusFilter" data-filter="status" data-tokens aria-label="Filter by maintenance status">
-        <option value="all">All statuses</option>
-        <option value="overdue">Overdue</option>
-        <option value="never">Never serviced</option>
-        <option value="soon">Due soon</option>
-        <option value="ok">OK</option>
-      </select>
-      <select id="conditionFilter" data-filter="condition" aria-label="Filter by condition">
-        <option value="all">All conditions</option>
-        <option value="active">Active</option>
-        <option value="under_repair">Under repair</option>
-        <option value="retired">Retired</option>
-      </select>
     </div>
 
     <div class="table-wrap">
       <table class="table table--fit js-filter-table" id="machinesTable">
         <thead>
           <tr>
-            <th>Machine Name</th>
-            <th>Last Maintenance</th>
-            <th>Next Maintenance Due Date</th>
-            <th>Status</th>
+            <th class="sortable" data-col="name" data-type="text">
+              Machine Name <span class="th-icon">▾</span>
+              <div class="th-menu" hidden>
+                <button type="button" data-action="sort-asc">Sort A → Z</button>
+                <button type="button" data-action="sort-desc">Sort Z → A</button>
+              </div>
+            </th>
+            <th class="sortable" data-col="last" data-type="date">
+              Last Maintenance <span class="th-icon">▾</span>
+              <div class="th-menu" hidden>
+                <button type="button" data-action="sort-asc">Oldest first</button>
+                <button type="button" data-action="sort-desc">Newest first</button>
+              </div>
+            </th>
+            <th class="sortable" data-col="next" data-type="date">
+              Next Maintenance Due Date <span class="th-icon">▾</span>
+              <div class="th-menu" hidden>
+                <button type="button" data-action="sort-asc">Soonest first</button>
+                <button type="button" data-action="sort-desc">Latest first</button>
+              </div>
+            </th>
+            <th class="filterable" data-col="status" data-type="text" data-tokens>
+              Status <span class="th-icon">▾</span>
+              <div class="th-menu" hidden>
+                <button type="button" data-action="filter-all" class="active">All statuses</button>
+                <button type="button" data-action="filter" data-value="overdue">Overdue</button>
+                <button type="button" data-action="filter" data-value="never">Never serviced</button>
+                <button type="button" data-action="filter" data-value="soon">Due soon</button>
+                <button type="button" data-action="filter" data-value="ok">OK</button>
+              </div>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -87,7 +103,10 @@ $machines = array_values(array_filter(
                   'retired'      => ['expired', 'Retired'],
               ][$condition] ?? null;
             ?>
-            <tr data-status="<?= $statusAttr ?>" data-condition="<?= htmlspecialchars($condition) ?>">
+            <tr data-status="<?= $statusAttr ?>"
+                data-name="<?= htmlspecialchars(trim($m['name'] . ' ' . ($m['unit_label'] ?? ''))) ?>"
+                data-last="<?= htmlspecialchars((string) $lastDate) ?>"
+                data-next="<?= htmlspecialchars((string) $nextDate) ?>">
               <td>
                 <?= htmlspecialchars($m['name']) ?>
                 <?php if (!empty($m['unit_label'])): ?>
