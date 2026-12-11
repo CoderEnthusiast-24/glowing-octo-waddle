@@ -1,6 +1,7 @@
 /**
  * DermAve IMS - Stock page
- * - Product / Supply buttons filter the table
+ * - Product / Supply buttons filter the table (and switch the Low / Out of stock banners)
+ * - "Show all" on a banner expands it past its first 7 items
  * - "In" / "Out" buttons (top right) open a pop-up asking for name, batch, quantity and reason
  * - The name box suggests items while you type (products and supplies)
  * - Batch-tracked items (all products): Stock In needs a batch number (existing, or a new one
@@ -15,6 +16,7 @@
   const tbody = table.querySelector('tbody');
   const noResults = document.getElementById('noResults');
   const typeTabs = document.querySelectorAll('#typeTabs [data-type]');
+  const alertSections = document.querySelectorAll('.stock-alerts');
   const flash = document.getElementById('flash');
 
   const modal = document.getElementById('moveModal');
@@ -94,6 +96,11 @@
       if (show) visible++;
     });
     if (noResults) noResults.hidden = visible > 0;
+
+    // the Low / Out of stock banners of the chosen section
+    alertSections.forEach((sec) => {
+      sec.hidden = sec.dataset.type !== currentType;
+    });
   }
 
   function setType(type) {
@@ -108,6 +115,16 @@
   }
 
   typeTabs.forEach((b) => b.addEventListener('click', () => setType(b.dataset.type)));
+
+  /* ---------- banners: "Show all" / "Show less" ---------- */
+  document.querySelectorAll('.panel__toggle').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const panel = btn.closest('.panel');
+      const open = panel.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.textContent = open ? 'Show less' : btn.dataset.label;
+    });
+  });
 
   /* ---------- flash message after reload ---------- */
   try {

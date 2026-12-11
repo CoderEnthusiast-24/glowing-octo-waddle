@@ -24,6 +24,46 @@
   text-align: center;
 }
 
+/* ---------- Low stock / Out of stock banners (v1.6) ----------
+   Reuses .panels / .panel from style.css. One set per section;
+   stock.js shows the one that matches the Product / Supply button. */
+.stock-alerts {
+  margin-bottom: 24px;
+  align-items: start;           /* an expanded banner does not stretch its neighbour */
+}
+.stock-alerts[hidden] {
+  display: none;                /* .panels sets display:grid, which would beat [hidden] */
+}
+
+/* Items beyond the first 7 stay hidden until "Show all" is clicked */
+.panel__list li.is-extra {
+  display: none;
+}
+.panel.is-open .panel__list li.is-extra {
+  display: flex;
+}
+
+/* Subtle "Show all" button at the banner's top left */
+.panel__toggle {
+  display: block;
+  margin: 0 0 8px;
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0.4px;
+  color: var(--white-soft);
+  opacity: 0.75;
+  cursor: pointer;
+}
+.panel__toggle:hover,
+.panel__toggle:focus-visible {
+  color: var(--gold);
+  opacity: 1;
+  text-decoration: underline;
+}
+
 /* Name box with suggestions */
 .ac {
   position: relative;
